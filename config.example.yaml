@@ -1,0 +1,122 @@
+owner:
+  qq_id: "1000000000"
+  name: "小舟"
+
+onebot:
+  enabled: false
+  url: "ws://127.0.0.1:3001"
+  reconnect_seconds: 2
+  action_timeout_seconds: 15
+  seen_limit: 10000
+  system_private_texts: # 精确匹配 QQ 私聊系统提示
+    - "我们已成功添加为好友，现在可以开始聊天啦～"
+    - "我们已成功添加为好友，现在可以开始聊天啦~"
+
+web:
+  async_replies: false  # 开启后网页用 Flash 接话，Pro 后台思考，可在发送前插话
+  enabled: true
+  host: "127.0.0.1"
+  port: 8080
+  secure_cookie: false  # 用 HTTPS 对外开放时改成 true
+  merge_window:
+    enabled: true
+    quiet_gap_seconds: 30
+    quiet_wait_seconds: 12.0
+    active_wait_seconds: 12.0
+    continue_wait_seconds: 12.0
+    max_wait_seconds: 30.0
+
+catchup:
+  enabled: true
+  count: 20
+  max_age_minutes: 720
+
+alerts:
+  status_poll_minutes: 5
+  websocket_down_minutes: 5
+  extraction_failure_hours: 3
+  reminder_hours: 6
+  smtp:
+    host: ""                    # 例如 smtp.example.com
+    port: null                   # 默认 ssl 为 465，starttls 为 587
+    encryption: "ssl"
+    sender: ""                  # 完整发件邮箱地址，也是 SMTP 登录账号
+    recipients: []               # 例如 ["recipient@example.com"]
+
+llm:
+  base_url: "https://api.deepseek.com"
+  model: "deepseek-v4-pro"
+  judge_model: "deepseek-flash"
+  timeout_seconds: 60
+
+conversation:
+  history_turns: 12
+  example_budget_chars: 2000
+  lore_budget_chars: 2000
+  lore_scan_depth: 4
+  time_awareness:
+    enabled: true
+    gap_minutes: 120
+    stale_hours: 8
+    stale_keep_turns: 2
+
+embedding:
+  base_url: "https://api.siliconflow.cn/v1"
+  model: "BAAI/bge-m3"
+  dimensions: 1024
+  timeout_seconds: 30
+
+extraction:
+  model: null        # 默认沿用 llm.judge_model（样例为 deepseek-flash）
+  turns: 10
+  idle_minutes: 180
+  min_confidence: 0.6  # 只过滤检索，不阻止写入低置信度条目
+
+reflection:
+  time: "03:30"         # 每天的反思时间与逻辑日切点
+  timezone: "Asia/Shanghai"
+  model: null          # 回想与周摘要默认沿用 llm.model
+  judge_model: null    # 事实合并与冲突确认默认沿用 llm.judge_model
+  conflict_expiry_days: 14
+  trash_retention_days: 30 # 夜间清除超过此天数的回收站记忆
+  thoughts_max_items: 4 # 心里话与待问冲突合计
+  thoughts_max_chars: 1000
+  dated_diary_max_chars: 2000 # 与事实记忆共用 retrieval.max_total_chars
+
+profile:
+  model: null          # 提炼和门控默认沿用 llm.judge_model
+  # publish_path: null  # 填绝对文件路径，null 禁用。默认仅 Compose 发布到共享目录。
+
+retrieval:
+  title: "背景资料"
+  max_total_chars: 6000   # 展开称呼后，含标题和条目分隔符
+  max_entry_chars: 800
+  min_vector_similarity: 0.55
+  query_timeout_seconds: 5
+  dormant_threshold: 0.1
+  context_query:
+    enabled: true
+    signals: [上次, 上回, 那次, 那件事, 那个事, 那事, 后来呢, 后来怎么样, 还记得, 记得吗, 我说过, 我之前说, 之前说的, 之前那个]
+    short_chars: 4
+    context_turns: 3
+    max_query_chars: 600
+  decay_days:             # 初始强度为 1 的普通条目衰减至休眠阈值所需天数
+    plan: 2               # 暂用 valid_from 作为计划日期
+    event: 7
+    update: 7
+    emotion: 1
+    preference: 60
+    relationship: 90
+    fact: 180
+    value: 180
+    opinion: 30
+    quote: 30
+
+# 活跃角色由 persona/active 决定，通过 card-update 导入，通过 card-switch 切换。
+# 相对路径以数据目录为基准。已有 persona.card 配置可作为未启用托管角色卡时的回退。
+persona:
+  lorebook: "persona/lorebook.json"  # 文件存在时加载
+  preset: null                     # 例如 persona/preset.json
+
+archive_timezone: "Asia/Shanghai"
+log_level: "INFO"

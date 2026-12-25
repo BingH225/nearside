@@ -1,0 +1,2 @@
+app/memory/data_pre_commit.py text eol=lf
+tests/fixtures/data_pre_commit_*.txt text eol=lf

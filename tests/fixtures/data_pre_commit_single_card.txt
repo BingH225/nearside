@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+# personal-agent data repository hook
+import os
+import subprocess
+import sys
+
+CARD = b"persona/inner_card.json"
+LIMITED_FILES = ("memory/self.md", "memory/bond.md")
+MAX_CHARS = 3000
+
+
+def main() -> None:
+    changed = set(
+        subprocess.check_output(["git", "diff", "--cached", "--no-renames", "--name-only", "-z"])
+        .rstrip(b"\0").split(b"\0")
+    ) - {b""}
+    if any(not name.startswith((b"persona/", b"memory/")) for name in changed):
+        sys.exit("数据仓库只允许提交 persona/ 和 memory/ 下的文件")
+
+    has_head = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", "HEAD"], stdout=subprocess.DEVNULL, check=False,
+    ).returncode == 0
+    if has_head and CARD in changed:
+        expected_blob = os.environ.get("PERSONAL_AGENT_CARD_UPDATE_BLOB")
+        if not expected_blob or changed != {CARD}:
+            sys.exit("persona/inner_card.json 是只读核心角色卡，请使用 card-update 单独提交")
+        staged = subprocess.run(
+            ["git", "rev-parse", "--verify", f":{CARD.decode()}"], capture_output=True, text=True, check=False,
+        )
+        if staged.returncode or staged.stdout.strip() != expected_blob:
+            sys.exit("暂存区的角色卡与 card-update 校验的内容不一致")
+    if not has_head and CARD not in changed:
+        sys.exit("初始快照必须包含 persona/inner_card.json")
+
+    for path in LIMITED_FILES:
+        if path.encode() not in changed:
+            continue
+        staged = subprocess.run(["git", "cat-file", "blob", f":{path}"], capture_output=True, check=False)
+        if staged.returncode:
+            sys.exit(f"请保留 {path}")
+        try:
+            text = staged.stdout.decode("utf-8")
+        except UnicodeDecodeError:
+            sys.exit(f"{path} 必须为 UTF-8")
+        if len(text) > MAX_CHARS:
+            sys.exit(f"{path} 超过 {MAX_CHARS} 字")
+
+
+if __name__ == "__main__":
+    main()

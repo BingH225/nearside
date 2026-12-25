@@ -1,0 +1,37 @@
+# 仅保留挂载目录
+/data/*
+!/data/.gitkeep
+/clone-data/*
+!/clone-data/.gitkeep
+/shared/*
+!/shared/.gitkeep
+memory/
+!/app/memory/
+
+# 密钥与本地配置
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# 系统与编辑器
+.DS_Store
+.idea/
+.vscode/
+/.claude/
+/Caddyfile.local
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 其他
+*.log
+*.bak
+
+# 本地缓存
+.cache/
+.pytest_cache/

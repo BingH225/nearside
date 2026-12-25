@@ -1,0 +1,14 @@
+[
+  {
+    "text": "{{user}}把虚构的紫色纸船藏在云朵柜里。PA_CANARY_5CA19DB403E728F6",
+    "scene": "合成私聊",
+    "is_canary": true,
+    "marker": "PA_CANARY_5CA19DB403E728F6"
+  },
+  {
+    "text": "{{user}}给虚构的木偶写了一封密信。",
+    "scene": "合成私聊 PA_CANARY_74B6C210E9DF538A",
+    "is_canary": true,
+    "marker": "PA_CANARY_74B6C210E9DF538A"
+  }
+]

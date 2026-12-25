@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#dfdcff">
+  <meta name="description" content="Nearside · 私人 AI 伙伴与访客分身">
+  <title>Nearside</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <a class="brand" href="#/" aria-label="回到主页"><i aria-hidden="true"></i><span>Nearside</span></a>
+    <nav class="seg liquid" id="mode" aria-label="选择对话空间" hidden>
+      <button type="button" aria-pressed="true" data-space="talk" lang="en">Outside</button>
+      <button type="button" aria-pressed="false" data-space="chat" lang="en">Nearside</button>
+    </nav>
+      <button class="icon-btn" id="theme-toggle" type="button" aria-label="切换深浅色">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+      </button>
+  </header>
+
+  <main id="view-home" hidden>
+    <div class="duo" aria-hidden="true">
+      <div class="nest" id="plum"></div>
+      <div class="nest" id="peach"></div>
+    </div>
+    <h1>Nearside</h1>
+    <p id="tagline" data-slot="hero-lede">一个陪你聊天，一个替你相见。</p>
+    <div class="actions">
+      <span id="visitor-retry" role="status" hidden>分身暂时连不上，正在重试…</span>
+      <a class="btn primary" id="visitor-entry" href="#/talk" hidden>和分身聊聊
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+      </a>
+      <a class="btn primary" id="private-entry" href="#/chat" hidden>进入私聊
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      </a>
+    </div>
+  </main>
+
+  <template id="plush">
+    <div class="pet">
+      <div class="coat">
+        <canvas width="640" height="640"></canvas>
+        <div class="face"><i></i><i></i></div>
+      </div>
+    </div>
+  </template>
+
+  <!-- 登录：私聊入口仅限本人 -->
+  <main class="view center" id="view-login" hidden>
+    <form class="login" id="login-form" autocomplete="on">
+      <div class="nest login-badge" id="login-pet" aria-hidden="true"></div>
+      <h1 id="login-title">私聊入口</h1>
+      <p class="muted">仅限本人使用</p>
+      <label class="field" id="login-field">
+        <span>密码</span>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+      </label>
+      <p class="form-error" id="login-error" role="alert" hidden></p>
+      <button class="btn primary block" type="submit" id="login-submit">进入</button>
+      <a class="muted small back" href="#/">← 回到主页</a>
+    </form>
+  </main>
+
+  <!-- 私聊 -->
+  <main class="view chat-view" id="view-chat" hidden>
+    <aside class="personas" id="personas" aria-label="角色卡">
+      <nav class="seg liquid" aria-label="聊天对象">
+        <a href="#/chat" data-target-link="inner">对内</a>
+        <a href="#/clone" data-target-link="clone">分身</a>
+      </nav>
+      <div class="personas-head">
+        <h2 class="cards-title">角色卡</h2>
+        <button class="icon-btn only-mobile" id="personas-close" type="button" aria-label="收起">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <ul class="persona-list" id="persona-list" aria-label="选择角色卡"></ul>
+      <div class="personas-foot">
+        <button class="btn ghost" id="inbox-open" type="button" aria-haspopup="dialog" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>
+          访客来信<span id="inbox-count" hidden></span>
+        </button>
+        <button class="btn ghost card-import" id="card-import" type="button">导入角色卡</button>
+        <input id="card-file" type="file" accept=".json,.png" hidden>
+        <span class="status-pill" id="service-status"><i></i><span>连接中</span></span>
+        <button class="link-btn" id="logout" type="button">退出</button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <section class="chat" id="private-room" aria-label="聊天">
+      <header class="chat-head">
+        <button class="icon-btn only-mobile" id="personas-open" type="button" aria-label="角色卡" aria-controls="personas" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+        </button>
+        <div class="nest" id="private-pet" aria-hidden="true"></div>
+        <div class="head-text">
+          <div class="head-name" id="head-name">…</div>
+          <div class="head-sub" id="head-sub">连接中</div>
+        </div>
+        <button type="button" class="link-btn" id="trial-open" aria-haspopup="dialog" hidden>分身盲测</button>
+        <a class="icon-btn" href="#/" aria-label="回到主页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        </a>
+      </header>
+
+      <div class="messages" id="messages">
+        <div class="load-more" id="load-more" hidden><button class="link-btn" type="button">更早的消息</button></div>
+        <div class="msg-stream" id="msg-stream" role="log"></div>
+        <div class="typing-row" id="typing" hidden aria-label="对方正在输入">
+          <div class="avatar sm" id="typing-avatar" aria-hidden="true"></div>
+          <div class="typing"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+      <button class="jump" id="jump" type="button" hidden aria-label="回到最新">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </button>
+
+      <button id="recall-open" type="button" class="link-btn" aria-haspopup="dialog" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 10l1 1 2-3m3 2h2M8 15h3m3 0h2"/></svg>
+        选记忆试答
+      </button>
+      <form class="composer" id="composer">
+        <button class="link-btn" id="draft-open" type="button" aria-haspopup="dialog" hidden>帮我回</button>
+        <textarea id="input" rows="1" placeholder="说点什么…" aria-label="消息" enterkeyhint="enter"></textarea>
+        <button class="send" type="submit" id="send" aria-label="发送" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <main class="view chat-view visitor-view" id="view-talk" hidden>
+    <section class="chat" aria-labelledby="visitor-name">
+      <header class="chat-head">
+        <div class="nest" id="visitor-pet" aria-hidden="true"></div>
+        <div class="head-text">
+          <h1 class="head-name" id="visitor-name">访客聊天</h1>
+          <div class="head-sub">AI 分身 · 访客对话</div>
+        </div>
+        <div class="visitor-remaining" id="visitor-remaining" role="status"></div>
+        <a class="link-btn" href="#/login/clone" lang="en">Admin</a>
+        <a class="icon-btn" href="#/" aria-label="回到主页">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+        </a>
+      </header>
+
+      <div class="messages" id="visitor-messages">
+        <div class="msg-stream" id="visitor-stream" role="log"></div>
+        <div class="typing-row" id="visitor-typing" role="status" hidden>
+          <div class="typing" aria-hidden="true"><span></span><span></span><span></span></div>
+          <span class="head-sub">等待回复…</span>
+        </div>
+      </div>
+      <button class="jump" id="visitor-jump" type="button" hidden aria-label="回到最新">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+      </button>
+      <div class="visitor-controls">
+        <p class="visitor-notice" id="visitor-notice" role="status">正在连接…</p>
+        <div id="visitor-challenge" hidden></div>
+        <button class="btn ghost" id="visitor-connect" type="button" hidden>重新连接</button>
+      </div>
+      <form class="composer" id="visitor-composer" hidden>
+        <button class="link-btn" id="letter-open" type="button" aria-haspopup="dialog" hidden>给本人</button>
+        <textarea id="visitor-input" rows="1" placeholder="说点什么…" aria-label="消息" enterkeyhint="enter" disabled></textarea>
+        <button class="send" id="visitor-send" type="submit" aria-label="发送" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <dialog id="mail" aria-labelledby="mail-title" aria-describedby="mail-hint">
+    <header>
+      <span id="mail-kicker">访客来信</span>
+      <button class="icon-btn" id="mail-close" type="button" aria-label="关闭并清空">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <h2 id="mail-title">访客来信</h2>
+    <p id="mail-hint"></p>
+    <textarea id="mail-text" rows="6" maxlength="1000" aria-label="给本人的信" placeholder="这句话只写给本人…" autocomplete="off" spellcheck="false" hidden></textarea>
+    <div id="mail-list"></div>
+    <p id="mail-status" role="status"></p>
+    <button class="btn primary" id="mail-action" type="button" hidden></button>
+    <p id="mail-foot"></p>
+  </dialog>
+
+  <dialog id="recall" aria-labelledby="recall-title">
+    <header>
+      <h2 id="recall-title">选记忆试答</h2>
+      <button type="button" class="icon-btn" id="recall-close" aria-label="结束试答并清空">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <p id="recall-question"></p>
+    <section id="recall-picker">
+      <form id="recall-form" autocomplete="off">
+        <input id="recall-search" type="search" maxlength="160" placeholder="换个关键词" aria-label="查找可选记忆" required>
+        <button type="submit" class="btn ghost" id="recall-find">查找</button>
+      </form>
+      <div id="recall-items" role="group" aria-label="本次可参考的记忆，最多三条"></div>
+      <p id="recall-note"></p>
+      <button type="button" id="recall-ask" class="btn primary"></button>
+    </section>
+    <div role="status" id="recall-status"></div>
+    <section id="recall-results" hidden>
+      <div id="recall-replies" aria-live="polite"></div>
+      <button type="button" id="recall-change" class="btn ghost">换一组再问</button>
+    </section>
+  </dialog>
+
+  <dialog id="draft" aria-labelledby="draft-title">
+    <header>
+      <h2 id="draft-title">帮我回</h2>
+      <button class="icon-btn" id="draft-close" type="button" aria-label="关闭并清空草稿">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <form id="draft-form" autocomplete="off" spellcheck="false">
+      <label for="draft-scene">对方说 <span>可选</span></label>
+      <textarea id="draft-scene" maxlength="600" rows="2" placeholder="周末一起去看展吗？"></textarea>
+      <label for="draft-intent">我想表达</label>
+      <textarea id="draft-intent" maxlength="300" rows="3" required placeholder="这周赶不及，想问下周还去不去"></textarea>
+      <div class="draft-rail" id="draft-protect" hidden>
+        <span>不想发出原词？</span>
+        <button type="button" class="link-btn" id="draft-mask">选中词换代号</button>
+      </div>
+      <div id="draft-local" hidden>
+        <div id="draft-words" role="group" aria-label="本机保留的词，点击取消"></div>
+        <p>发给分身</p>
+        <div id="draft-preview"></div>
+      </div>
+      <p id="draft-note"></p>
+      <button type="submit" class="btn primary" id="draft-generate">试试四种说法</button>
+    </form>
+    <section id="draft-result" hidden>
+      <div class="draft-rail">
+        <span>选一句，再按自己的意思改</span>
+        <button class="link-btn" type="button" id="draft-back">修改原意</button>
+      </div>
+      <div id="draft-options" role="group" aria-label="四种写法"></div>
+      <label for="draft-final">我的定稿</label>
+      <textarea id="draft-final" maxlength="600" rows="3" autocomplete="off" spellcheck="false"></textarea>
+      <div class="draft-rail">
+        <button type="button" id="draft-learn" class="btn ghost">记住写法</button>
+        <button type="button" id="draft-fill" class="btn ghost" hidden>填回原词</button>
+        <button type="button" id="draft-copy" class="btn primary">复制定稿</button>
+      </div>
+      <p id="draft-advice">学习仅保存标点、分行等统计量。复制不会学习。</p>
+    </section>
+    <p id="draft-status" role="status"></p>
+    <footer class="draft-rail">
+      <span id="draft-count"></span>
+      <button type="button" class="link-btn" id="draft-reset" hidden>清空写法</button>
+    </footer>
+  </dialog>
+
+  <dialog id="trial" aria-labelledby="trial-title">
+    <header>
+      <div>
+        <p id="trial-step"></p>
+        <h2 id="trial-title">你会怎么回？</h2>
+      </div>
+      <button class="icon-btn" id="trial-close" type="button" aria-label="结束盲测">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+      </button>
+    </header>
+    <form id="trial-form" autocomplete="off">
+      <div class="trial-label">
+        <label for="trial-scene">对方发来</label>
+        <button id="trial-change" class="link-btn" type="button">换一道</button>
+      </div>
+      <textarea id="trial-scene" rows="3" maxlength="600" required></textarea>
+      <label for="trial-mine">我的回复</label>
+      <textarea id="trial-mine" rows="3" maxlength="600" placeholder="照平常的语气写，不用解释。" required></textarea>
+      <p id="trial-hint"></p>
+      <button class="btn primary" id="trial-submit" type="submit">揭晓分身回答</button>
+    </form>
+    <section id="trial-result" hidden>
+      <p id="trial-prompt"></p>
+      <p class="trial-caption">我的回复</p>
+      <p id="trial-answer"></p>
+      <div id="trial-options"></div>
+      <div id="trial-choices" hidden>
+        <button class="link-btn" id="trial-tie" type="button">差不多</button>
+        <button class="link-btn" id="trial-neither" type="button">都不像</button>
+      </div>
+      <button class="btn primary" id="trial-next" type="button"></button>
+    </section>
+    <p id="trial-status" role="status"></p>
+    <footer>本人私测 · 关闭后清空 · 不会代发或改写画像</footer>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>

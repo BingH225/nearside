@@ -1,0 +1,20 @@
+{
+  "spec": "chara_card_v2",
+  "spec_version": "2.0",
+  "data": {
+    "name": "测试角色",
+    "description": "一张用于验证导入与聊天流程的合成卡。",
+    "personality": "",
+    "scenario": "",
+    "first_mes": "",
+    "mes_example": "",
+    "system_prompt": "",
+    "post_history_instructions": "",
+    "alternate_greetings": [],
+    "creator_notes": "",
+    "tags": [],
+    "creator": "",
+    "character_version": "",
+    "extensions": {}
+  }
+}

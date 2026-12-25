@@ -1,0 +1,51 @@
+x-nearside: &nearside
+  image: nearside:local
+  build:
+    context: .
+    args:
+      DEBIAN_MIRROR: ${DEBIAN_MIRROR:-}
+      PYPI_MIRROR: ${PYPI_MIRROR:-}
+  user: "${PA_UID:-1000}:${PA_GID:-1000}"
+  restart: unless-stopped
+  environment:
+    PA_WEB_PORT: ${PA_WEB_PORT:-8080}
+    PA_SHARED_DIR: /shared
+
+services:
+  app:
+    <<: *nearside
+    volumes:
+      - ./data:/data
+      - ./shared:/shared
+    networks: [inner]
+
+  web-gateway:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "127.0.0.1:${PA_WEB_PORT:-8080}:80"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+    sysctls:
+      net.ipv4.ip_forward: "0"
+    networks:
+      ingress:
+        gw_priority: 1
+        aliases: [web-ingress]
+      inner: {}
+      clone: {}
+
+  app-clone:
+    <<: *nearside
+    profiles: [clone]
+    command: ["clone", "serve", "--host", "0.0.0.0"]
+    volumes:
+      - ./clone-data:/clone-data
+      - ./shared:/shared:ro
+    networks: [clone]
+
+networks:
+  ingress: {}
+  inner: {}
+  clone: {}

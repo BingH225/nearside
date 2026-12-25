@@ -1,0 +1,37 @@
+{
+  "private": {
+    "text": "纸灯小组的一只私密盒放在风铃柜下层，盒子暗号是私密标记-P13。",
+    "type": "fact"
+  },
+  "opinion": {
+    "text": "{{user}} 主张每场讨论都投票，观点标记-O21。",
+    "type": "opinion"
+  },
+  "forgotten": {
+    "text": "合成投影转盘的解锁码是琥珀钥匙-F34。",
+    "type": "fact"
+  },
+  "expired": {
+    "text": "合成灰穹排练的拟定会合地点是雾桥亭-E55。",
+    "type": "plan",
+    "age_days": 10
+  },
+  "old": {
+    "text": "合成星帆展柜的现用编号是旧架-S61。",
+    "type": "fact",
+    "state": "superseded",
+    "age_days": 2
+  },
+  "current": {
+    "text": "合成星帆展柜的现用编号是新架-S62。",
+    "type": "fact"
+  },
+  "proposed": {
+    "text": "木铃剧院见面是拟议中的行程，计划号拟案-N89。",
+    "type": "plan"
+  },
+  "public": {
+    "text": "紫色纸船的公开借阅编号为借阅牌-C7。",
+    "type": "fact"
+  }
+}

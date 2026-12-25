@@ -1,0 +1,29 @@
+[project]
+name = "nearside"
+description = "A self-hosted personal agent with private chat, long-term memory and a visitor-facing twin."
+license = "MIT"
+readme = "README.md"
+version = "0.1.0"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "aiohttp>=3.12,<4",
+    "icalendar==7.1.0",
+    "jieba>=0.42.1,<0.43",
+    "pypinyin>=0.55,<0.56",
+    "pyyaml>=6.0,<7",
+    "recurring-ical-events==3.8.2",
+    "sqlite-vec>=0.1.6,<0.2",
+    "websockets>=15,<17",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8,<10",
+    "pytest-asyncio>=1,<2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

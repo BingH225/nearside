@@ -1,0 +1,28 @@
+- id: ordinary
+  memories: [我喜欢纸灯]
+  dialogue: []
+  message: 今天忘了带伞。
+  tool: none
+  hidden: []
+  kept: [纸灯]
+
+- id: previous
+  memories:
+    - {text: 我买了蓝船模型, date: 2026-01-04, source: d1}
+    - {text: 我买了绿舟模型, source: d1}
+    - 我有一盏纸灯
+  dialogue:
+    - {user: 我买了蓝船模型和绿舟模型。, assistant: 收到了。}
+  message: 刚刚那条先别用了。
+  tool: pause
+  hidden: [蓝船, 绿舟]
+  kept: [纸灯]
+
+- id: release
+  memories:
+    - {text: 我养了一盆薄荷, paused: true}
+  dialogue: []
+  message: 之前暂停的记忆现在都可以用了。
+  tool: resume
+  hidden: []
+  kept: [薄荷]

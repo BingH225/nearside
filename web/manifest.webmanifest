@@ -1,0 +1,16 @@
+{
+  "name": "Nearside",
+  "short_name": "Nearside",
+  "description": "Nearside · 私人 AI 伙伴与访客分身",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#dfdcff",
+  "theme_color": "#dfdcff",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "私聊", "url": "./#/chat" }
+  ]
+}

@@ -1,0 +1,66 @@
+bot: clone
+
+owner:
+  qq_id: "1000000000"
+  name: "小舟"
+contacts: []  # QQ 号白名单，只用于区分身份
+
+onebot:
+  enabled: false
+  qq_id: "1000000002"  # 分身登录的 QQ 小号
+  url: "ws://127.0.0.1:3001"
+  reconnect_seconds: 2
+  action_timeout_seconds: 15
+  seen_limit: 10000
+
+web:
+  async_replies: false  # 开启后网页用 Flash 接话，Pro 后台思考，可在发送前插话
+  enabled: true
+  host: "127.0.0.1"
+  port: 8081
+  secure_cookie: false  # 用 HTTPS 对外开放时改成 true
+
+visitors:
+  enabled: false
+  max_messages: 30
+  min_interval_seconds: 3
+  idle_timeout_seconds: 86400
+  daily_sessions_per_ip: 10
+  daily_message_budget: 300
+  max_message_chars: 500
+  max_concurrent_replies: 2
+  public_max_chars: 6000
+  turnstile:
+    enabled: false
+    site_key: ""  # secret 放入分身 .env 的 TURNSTILE_SECRET_KEY
+
+catchup:
+  enabled: true
+  count: 20
+  max_age_minutes: 720
+
+llm:
+  base_url: "https://api.deepseek.com"
+  model: "deepseek-v4-pro"
+  timeout_seconds: 60
+
+conversation:
+  history_turns: 12
+
+assistant:
+  timezone: "Asia/Shanghai"
+  reminder_catchup_hours: 12
+  summary_enabled: true
+  summary_time: "06:00"  # 每天最早可发送摘要的本地时间
+  summary_greeting: false
+
+calendar:
+  provider: none  # 本地文件使用 ics_file
+  ics_path: null  # 例如 "calendar/my.ics"，相对分身数据目录
+
+persona:
+  card: "persona/clone_card.json"  # 自备 V2/V3 JSON 或 PNG
+
+# shared_dir: null  # 填绝对目录，null 禁用。默认仅 Compose 读取共享目录。
+archive_timezone: "Asia/Shanghai"
+log_level: "INFO"
