@@ -19,6 +19,8 @@
 
 不用 API key。需要 [uv](https://docs.astral.sh/uv/getting-started/installation/) 和 Git。
 
+Windows 请在 WSL 里运行，后面的部署也一样。
+
 ```sh
 git clone https://github.com/BingH225/nearside.git
 cd nearside
