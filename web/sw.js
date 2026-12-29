@@ -1,5 +1,5 @@
 // 缓存页面外壳。对内 API 和访客 API 直连网络。
-const CACHE = "nearside-shell-v19";
+const CACHE = "nearside-shell-v20";
 const SHELL = ["./", "index.html", "styles.css", "app.js", "home.js", "dialog.js", "drafts.js",
   "words.js", "letter.js", "mail.js", "recall.js", "icon.svg", "manifest.webmanifest"];
 

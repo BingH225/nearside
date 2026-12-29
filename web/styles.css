@@ -122,6 +122,8 @@ body:is([data-route="chat"],[data-route="talk"]) .topbar, [data-route="login"] #
 .actions { min-height: 54px; display: grid; place-items: center; }
 #visitor-retry { font-size: 14px; color: var(--muted); }
 .actions a { min-width: 182px; min-height: 54px; animation: enter .38s var(--ease); }
+.home-repo { margin-top: 12px; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.home-repo:is(:hover, :focus-visible) { color: var(--ink); text-decoration: underline; }
 .duo {
   width: min(85vw, 65svh, 725px); aspect-ratio: 1.79;
   display: flex; justify-content: center; align-items: end; margin-bottom: 1.5svh;
@@ -164,6 +166,13 @@ body:is([data-route="chat"],[data-route="talk"]) .topbar, [data-route="login"] #
 #peach .face i { animation-delay: -2.6s; }
 @keyframes blink { 0%, 39%, 42%, 100% { scale: 1; } 40.5% { scale: 1 .08; } }
 @keyframes enter { from { opacity: 0; transform: translateY(9px); } }
+@media (max-height: 720px) {
+  #view-home {
+    padding-top: max(92px, env(safe-area-inset-top));
+    padding-bottom: max(2svh, env(safe-area-inset-bottom));
+  }
+  .duo { width: min(85vw, 56svh, 725px); }
+}
 @media (max-width: 660px) {
   .topbar { top: max(19px, env(safe-area-inset-top)); padding: 0 14px; }
   .brand span { display: none; }
@@ -175,9 +184,10 @@ body:is([data-route="chat"],[data-route="talk"]) .topbar, [data-route="login"] #
   .login-badge { width: 65px; }
   .login { gap: 10px; }
   .center { padding: 70px 16px 18px; }
-  #view-home { padding: 78px 10px 14px; }
-  .duo { width: 53svh; }
-  #tagline { margin: 8px 0 14px; }
+  #view-home { padding: 60px 10px 8px; }
+  .duo { width: min(85vw, 40svh); }
+  #tagline { margin: 6px 0 10px; }
+  .home-repo { margin-top: 6px; }
 }
 
 /* 登录 */
