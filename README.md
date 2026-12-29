@@ -1,25 +1,42 @@
 # Nearside
 
 [![test](https://github.com/BingH225/nearside/actions/workflows/test.yml/badge.svg)](https://github.com/BingH225/nearside/actions/workflows/test.yml)
+[![python](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-双生循环 Personal Agent。一个陪你聊天，一个替你相见。
+Nearside 是一个自部署的个人 Agent，由两个相互隔离的 bot 组成。对内 bot 只和你对话，它的长期记忆由你用自然语言控制。分身负责接待访客，只使用你公开的资料。
 
-**对内 bot** 只和你说话，记得你讲过的事，也听得懂“这件事忘掉吧”。**分身** 替你接待访客，只知道你愿意公开的那部分。两边都跑在你自己的机器上，聊天记录和记忆存成本地文件。
+聊天和记忆保存在本机的 SQLite 和文本文件中。模型使用 DeepSeek，界面和提示词为中文。
 
-*Nearside is a self-hosted personal agent with two sides: a private companion that remembers you and lets you control what it remembers, and a public twin that talks to visitors using only what you chose to share. The interface and prompts are in Chinese.*
+*Nearside is a self-hosted personal agent made of two isolated bots: a private companion whose long-term memory you control in natural language, and a public twin that talks to visitors using only what you publish. The UI and prompts are in Chinese.*
 
-![首页](docs/images/home.jpg)
+[快速开始](#快速开始) · [自部署](docs/self-hosting.md) · [使用](docs/usage.md) · [分身](docs/clone.md) · [评测](docs/benchmark.md)
 
-![私聊界面](docs/images/chat.jpg)
+## 功能
 
-<sub>截图里的角色和对话是编的，用来展示界面。</sub>
+### 对内
 
-## 先看一眼
+- **记忆控制**：直接在对话中要求忘掉、暂停、恢复或不记某件事。一条记忆包含多件事时只处理指定的部分，指代不明时会追问。
+- **记忆溯源**：每条记忆关联原始消息。忘掉一件事时，引用它的日记、角色笔记和共享画像会一并清理。
+- **角色卡**：兼容 SillyTavern V2／V3 的 JSON 和 PNG，支持世界书和聊天补全预设。关于你的事实跨角色共用，关系和经历按角色隔离。
+- **夜间反思**：每天生成日记，合并重复的记忆，发现前后矛盾时在之后的对话中向你确认。
+- **可打断的回复**：回复期间可以继续输入，尚未发出的内容会根据新消息重新生成。默认关闭，由 `web.async_replies` 控制。
+- **QQ 接入**：连接自备的 OneBot 11 服务。
 
-不用 API key。需要 [uv](https://docs.astral.sh/uv/getting-started/installation/) 和 Git。
+### 分身
 
-Windows 请在 WSL 里运行，后面的部署也一样。
+- **访客聊天**：无需登录，各会话相互独立，可限制单个会话的消息数和每日总额度。
+- **访客来信**：信件在访客的浏览器中加密，只能在你登记的浏览器中解密。
+- **个人助理**：提醒、日历和每日摘要，仅本人可用。
+- **数据隔离**：Docker 部署时，两个 bot 使用独立的容器、网络和数据目录。分身只能读取经过隐私检查的共享画像，访客聊天不使用这份画像。
+
+## 快速开始
+
+Windows 请在 WSL 中运行以下命令。
+
+### 本地演示
+
+需要 [uv](https://docs.astral.sh/uv/getting-started/installation/) 和 Git，不需要 API key。演示使用虚构角色和预设回复，退出后清除临时数据。
 
 ```sh
 git clone https://github.com/BingH225/nearside.git
@@ -27,67 +44,52 @@ cd nearside
 uv run python -m app demo --open
 ```
 
-浏览器会打开本机演示，私聊、分身和访客聊天都能点。角色是虚构的，回复是预设的，退出后临时数据自动清掉。
+### Docker 部署
 
-## 自己部署
+需要 Docker Engine 28+、Docker Compose 2.33.1+，以及两个服务的 API key：
 
-准备两个 key：
-
-| 用途 | 服务 | 必需吗 |
-| --- | --- | --- |
-| 对话、判断、整理记忆 | [DeepSeek](https://platform.deepseek.com/) | 必需 |
-| 记忆的向量检索（`BAAI/bge-m3`） | [硅基流动](https://siliconflow.cn/) | 想要长期记忆就需要 |
-
-### 用 Docker
-
-需要 Docker Engine 28+ 和 Docker Compose 2.33.1+。
+- [DeepSeek](https://platform.deepseek.com/)：对话和记忆整理，必需。
+- [硅基流动](https://siliconflow.cn/)：记忆的向量检索。不填也能聊天，但不会自动整理长期记忆，也不能用自然语言控制记忆。
 
 ```sh
 git clone https://github.com/BingH225/nearside.git
 cd nearside
-docker compose run --rm app setup   # 填称呼和 key
+docker compose run --rm app setup
 docker compose up -d
 ```
 
-打开 <http://127.0.0.1:8080>，点“进入私聊”就能聊，不用密码。
+`setup` 会询问称呼和 key。启动后打开 <http://127.0.0.1:8080>。默认只能从本机访问，不设密码。
 
-### 直接运行
-
-需要 Python 3.12、uv 和 Git。
-
-```sh
-uv sync
-uv run python -m app setup
-uv run python -m app serve
-```
-
-自带一张示例角色「望舒」。它收到消息会先等 12 秒左右，看你还有没有要补充的再回，这个等待[可以关掉](docs/usage.md)。你可以在网页侧栏导入自己的角色卡，支持酒馆（SillyTavern）V2／V3 的 JSON 和 PNG。
-
-默认只能在本机打开，所以没有密码。想在手机上用，或者把分身开放给别人，先设一个密码，步骤在[自部署指南](docs/self-hosting.md)。
-
-### 开启分身
+启用分身：
 
 ```sh
 docker compose run --rm app-clone setup --clone
 docker compose --profile clone up -d
 ```
 
-首页会多出“和分身聊聊”，这是访客看到的样子。你自己从访客页右上角的 Admin 进分身私聊。
+访客能了解到的内容写在 `clone-data/public/facts.md`，每行一条。
 
-在 `clone-data/public/facts.md` 写下愿意让访客知道的事，分身只讲公开资料里有的。详见[分身](docs/clone.md)。
+> [!NOTE]
+> 角色收到消息后默认等待约 12 秒，把连续发送的几条合并后再回复。将 `web.merge_window.enabled` 设为 `false` 可关闭等待。
 
-## 能做什么
+不使用 Docker、从其他设备访问、设置密码、备份和更新，见[自部署指南](docs/self-hosting.md)。
 
-- **记住，也能忘掉。** 直接说“刚才那件事忘掉吧”“换工作的事先别提”“这句别记”，它会找到对应的记忆去处理。一条记忆混着几件事，只动你说的那件。没听懂指哪件会问你。
-- **记忆有出处。** 每条记忆都连着原始消息。忘掉一件事时，角色笔记、日记和公开画像里引用它的内容也会一起清理。
-- **角色各过各的。** 关于你的事实所有角色共用，你和某个角色之间的关系与经历只归那个角色。
-- **每晚回想一次。** 夜里写日记，合并重复的记忆，找出前后矛盾的地方，改天问你。
-- **能插话。** 打开 `web.async_replies` 后，你可以在它打字时继续说，它会停下没发完的话重新想。
-- **分身会办事。** 你可以让它记提醒、看日历、每天发摘要。访客聊天有次数和额度限制。
-- **访客可以给你写信。** 信在访客的浏览器里加密，只有你登记过的浏览器能打开。
-- **也能接 QQ。** 自备一个 OneBot 11 服务，填地址就行。
+## 记忆控制
 
-## 怎么运作
+| 示例 | 效果 |
+| --- | --- |
+| “忘掉我之前说的搬家计划” | 不再使用，并清理引用它的日记和画像 |
+| “换工作的事先别提” | 暂停使用，记忆保留 |
+| “换工作的事可以提了” | 恢复使用 |
+| “今天试咖啡店这件事别记” | 不写入长期记忆 |
+
+模型负责识别意图，定位、拆分和写库由代码执行。
+
+也可以使用 `/忘掉`、`/删除` 等[聊天指令](docs/usage.md#聊天指令)。
+
+Nearside 在公开基准 [MemCtrl](https://arxiv.org/abs/2612.16892) 上的平均净得分为 50.8。对比条件、已知短板和复现方法见[评测说明](docs/benchmark.md)。
+
+## 架构
 
 ```mermaid
 flowchart LR
@@ -104,47 +106,22 @@ flowchart LR
     twin <--> visitor([访客])
 ```
 
-两个 bot 各有自己的数据目录。用 Docker 部署时，分身的容器碰不到对内数据，只能只读共享画像。
+两个 bot 各有自己的数据目录。记忆使用 SQLite 和 sqlite-vec，前端使用原生 JavaScript，没有构建步骤。
 
-| 目录 | 内容 |
-| --- | --- |
-| `app/inner` | 对内会话、提示词组装、聊天指令 |
-| `app/memory` | 抽取、检索、衰减、记忆控制 |
-| `app/reflection` | 夜间反思、共享画像 |
-| `app/clone` | 分身、访客、提醒、日历 |
-| `app/persona` | 角色卡、世界书、预设 |
-| `app/web`、`web` | 网页服务和前端 |
-| `evals` | 离线评测和 MemCtrl 适配 |
+## 数据与隐私
 
-记忆用 SQLite 加 sqlite-vec，前端是原生 JavaScript，没有构建步骤。
-
-## 记忆控制的评测
-
-在 [MemCtrl](https://arxiv.org/abs/2612.16892) 的 40 个人设上，“别记、忘掉、先别用”三类指令的净得分平均 **50.8**。论文测的 8 个产品和框架里，最高的是 28.3。没有指令的 1,311 条消息里，误触发 0 次。
-
-答题模型和论文不同，这个对比只能看大致位置。把完整对话直接交给模型的基线是 83.1，仍然高出不少。有指令时，普通信息的答对率会从 95% 降到 72%。完整表格、算法和复现方法在[评测说明](docs/benchmark.md)。
-
-## 数据去了哪里
-
-- 聊天记录、记忆、日记和角色卡都在 `data/` 和 `clone-data/`，已被 Git 忽略。
-- 聊天内容和用到的记忆会发给 DeepSeek，要做向量的文本会发给硅基流动。默认没有别的对外请求，也没有统计上报。
-- 归档会给手机号、身份证号、银行卡号和邮箱打码。发给模型的当轮原文不打码。
-- “忘掉”会让 bot 不再使用这件事，本地的原始聊天记录还在。想彻底删除要自己删 `archive/raw/` 里的记录。
-
-## 目前的限制
-
-- 只适配了 DeepSeek 的接口和模型，提示词以中文为主。
-- 一套部署服务一个人。
-- 分身和访客的隔离靠代码和目录保证，它说出口的话仍由模型生成。请只放可以公开的资料。
-- 角色还不会主动找你说话。
+- 数据保存在 `data/`、`clone-data/` 和 `shared/`，均已被 Git 忽略。Nearside 不上报统计信息。
+- 对话内容和相关记忆会发送给 DeepSeek，需要向量化的文本会发送给硅基流动。
+- “忘掉”作用于记忆及其使用。原始聊天仍保留在 `data/archive/raw/`，彻底删除需要手动清理该目录和已有备份。
+- 分身的回复由模型生成，公开资料和分身的角色卡中只应放可以公开的内容。
 
 ## 文档
 
-- [自部署](docs/self-hosting.md)：Docker、原生运行、更新、备份、对外开放
-- [使用](docs/usage.md)：角色卡、记忆、聊天指令、夜间反思、QQ
-- [分身](docs/clone.md)：公开资料、访客、来信、提醒和日历
+- [自部署指南](docs/self-hosting.md)：安装、密码、备份、更新、对外开放
+- [使用说明](docs/usage.md)：角色卡、记忆、聊天指令、夜间反思、QQ
+- [分身](docs/clone.md)：公开资料、访客限额、来信、提醒和日历
 - [网页协议](docs/web-protocol.md)：HTTP 和 WebSocket 接口
-- [评测说明](docs/benchmark.md)
+- [评测说明](docs/benchmark.md)：MemCtrl 结果和复现
 
 ## 开发
 
@@ -154,17 +131,19 @@ uv run pytest -q
 node --test tests/*.test.mjs
 ```
 
-测试不联网，模型都用假的客户端。欢迎提 Issue 和 PR，示例和日志请用虚构内容。
+测试不联网，不需要 API key。后端代码在 `app/`，前端在 `web/`，评测在 `evals/`。
 
-## 参考过的工作
+欢迎提交 Issue 和 PR。日志和复现示例请先去除私人内容。
 
-代码是独立实现的，下面这些项目和论文给了机制上的启发。
+## 致谢
 
-- 角色卡与世界书格式：[SillyTavern](https://github.com/SillyTavern/SillyTavern)
-- 抽取、检索与衰减：[mem0](https://github.com/mem0ai/mem0)、[LivingMemory](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory)、[MaiBot](https://github.com/Mai-with-u/MaiBot)
+Nearside 的代码为独立实现，部分机制参考了以下项目和论文：
+
+- 角色卡与世界书：[SillyTavern](https://github.com/SillyTavern/SillyTavern)
+- 记忆抽取、检索与衰减：[mem0](https://github.com/mem0ai/mem0)、[LivingMemory](https://github.com/lxfight-s-Astrbot-Plugins/astrbot_plugin_livingmemory)、[MaiBot](https://github.com/Mai-with-u/MaiBot)
 - 反思与长期记忆：[Generative Agents](https://arxiv.org/abs/2304.03442)、[Letta](https://github.com/letta-ai/letta-code)、[dafeiyu](https://github.com/lazytsuki/dafeiyu)
-- 插话与改口：[Duplex Cue](https://arxiv.org/abs/2609.13117)、[Stephanie2](https://aclanthology.org/2026.emnlp-main.501/)、[Inner Thoughts](https://arxiv.org/abs/2501.00383)、[X-Live](https://arxiv.org/abs/2612.14829)
-- 记忆控制的评测：[MemCtrl](https://github.com/ethz-spylab/memctrl)
+- 可打断的对话：[Duplex Cue](https://arxiv.org/abs/2609.13117)、[Stephanie2](https://aclanthology.org/2026.emnlp-main.501/)、[Inner Thoughts](https://arxiv.org/abs/2501.00383)、[X-Live](https://arxiv.org/abs/2612.14829)
+- 记忆控制评测：[MemCtrl](https://github.com/ethz-spylab/memctrl)
 
 ## 许可证
 
